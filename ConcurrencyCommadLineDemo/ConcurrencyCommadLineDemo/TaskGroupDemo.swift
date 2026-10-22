@@ -7,7 +7,98 @@
 
 import Foundation
 
-
-func taskGroupDemo() -> Void {
+// 结构化并发
+func taskGroupDemo()async -> Void {
     
+    let jobs = [
+        (id: 1, delay: 3),
+        (id: 2, delay: 1),
+        (id: 3, delay: 2),
+        (id: 4, delay: 1),
+    ]
+
+    
+    let results = await withTaskGroup(of: String.self) { group in
+        for job in jobs {
+            group.addTask {
+                await load(id: job.id, delay: job.delay)
+            }
+        }
+        var results: [String] = []
+        for await result in group {
+            print("收到：\(result)")
+            results.append(result)
+            
+            if results.count == 2 {
+                break
+            }
+        }
+        return results
+    }
+    print("最终结果:\(results)")
+}
+
+
+
+func load(id: Int, delay: Int) async -> String {
+    print("任务\(id)开始")
+    try? await Task.sleep(for: .seconds(delay))
+    print("任务\(id)结束")
+    return "结果\(id)"
+}
+
+
+
+func downloadTaskDemo() async -> Void {
+    
+    let start = Date()
+    let results = await downloadAll(ids: Array(1...8), maxConcurrent: 3)
+    print("downloadTaskDemo: \(results)")
+    print("downloadTaskDemo总耗时:\(Date().timeIntervalSince(start))")
+}
+
+
+func downloadAll(ids: [Int], maxConcurrent: Int) async -> [String] {
+    
+    await withTaskGroup { group in
+        
+        var results: [Int: String] = [:]
+        var nextIndex = 0
+        
+        // 先启动 不超过maxConcurrent个任务
+        while nextIndex < min(maxConcurrent, ids.count) {
+            let id = ids[nextIndex]
+            group.addTask {
+                (id, await downloadTask(id: id))
+            }
+            nextIndex += 1
+        }
+        
+        // 每完成一个任务，再补充一个新任务
+        while let (id, result) = await group.next() {
+            
+            results[id] = result
+            if nextIndex < ids.count {
+                let nextId = ids[nextIndex]
+                group.addTask {
+                    (nextId, await downloadTask(id: nextId))
+                }
+                nextIndex += 1
+            }
+        }
+        // 按输入顺序返回，而不是完成顺序
+        return ids.compactMap { results[$0]}
+    }
+}
+
+
+
+func downloadTask(id: Int) async -> String {
+    print("开始下载: \(id)")
+    
+    try? await Task.sleep(for: .seconds(id % 3))
+    
+    print("下载完成:\(id)")
+    
+    return "图片\(id)"
 }

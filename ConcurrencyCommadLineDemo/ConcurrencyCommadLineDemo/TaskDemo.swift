@@ -39,7 +39,6 @@ func checkIsMainThread() -> Bool {
 func taskAsyncDemo() async {
     
     let task = Task {
-        
         print("task start")
         try? await Task.sleep(for: .seconds(2))
         print("tastk end")

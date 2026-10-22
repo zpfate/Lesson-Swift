@@ -12,8 +12,18 @@ import Foundation
 
 //await syncDemo()
 
-await concurrencyDemo()
+//await concurrencyDemo()
 
+//await taskGroupDemo()
+
+//await downloadTaskDemo()
+
+//await throwingTaskGroupDemo()
+
+//await withThrowingTaskGroupWithoutCancelDemo()
+
+
+await batchDemo()
 
 //await taskAsyncDemo()
 

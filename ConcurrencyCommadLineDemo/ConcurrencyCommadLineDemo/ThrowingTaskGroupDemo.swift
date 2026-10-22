@@ -6,3 +6,127 @@
 //
 
 import Foundation
+
+
+/// withThrowingTaskGroup Demo
+
+func throwingTaskGroupDemo() async -> Void {
+    
+    do {
+        let results = try await withThrowingTaskGroup(of: String.self) { group in
+            
+            group.addTask {
+//                try await fetch("A", delay: 3)
+                try await fetchWithoutExit("A", delay: 3,)
+            }
+            
+            group.addTask {
+//                try await fetch("B", delay: 1)
+                try await fetchWithoutExit("B", delay: 1, shouldFail: true)
+            }
+            
+            group.addTask {
+//                try await fetch("C", delay: 1)
+                try await fetchWithoutExit("C", delay: 2)
+            }
+            
+            for try await result in group {
+                print("收到结果:\(result)")
+            }
+        }
+        print("全部结束: \(results)")
+    } catch {
+        print("发生错误: \(error)")
+    }
+}
+
+
+func fetch(_ name: String, delay: Int = 1, shouldFail: Bool = false) async throws -> String {
+    
+    print("\(name) start")
+    try await Task.sleep(for: .seconds(delay))
+    
+    if shouldFail {
+        print("\(name) failed")
+        throw URLError(.badServerResponse)
+    }
+    print("\(name) end")
+    return "\(name)'s value"
+}
+
+
+func fetchWithoutExit(_ name: String, delay: Int = 1, shouldFail: Bool = false) async throws -> String {
+    
+    print("\(name) start")
+    do {
+        try await Task.sleep(for: .seconds(delay))
+    } catch {
+        print("\(name) received cancellation")
+        print("\(name) cleanup...")
+        try? await Task.sleep(for: .seconds(3))
+        print("\(name) cleanup finished")
+        throw error
+    }
+    
+    if shouldFail {
+        print("\(name) failed")
+        throw URLError(.badServerResponse)
+    }
+    print("\(name) end")
+    return "\(name)'s value"
+}
+
+
+
+/// withThrowingTaskGroup Cancel后不使用Task.isCancelled
+
+func withThrowingTaskGroupWithoutCancelDemo() async -> Void {
+    
+    do {
+        try await withThrowingTaskGroup(of: String.self) { group in
+            group.addTask {
+                try? await work("A")
+                return "A"
+            }
+            group.addTask {
+               try await workAndFail("B")
+                return "B"
+            }
+            group.addTask {
+                try? await work("C")
+                return "C"
+            }
+            for try await result in group {
+                print("收到：\(result)")
+            }
+        }
+    } catch {
+        print("发生错误:\(error)")
+    }
+}
+
+
+
+func work(_ name: String) async throws -> Void {
+    
+    print("\(name) start")
+    
+    // 故意不检查 Task.isCancelled
+    var sum = 0
+    for i in 0..<3_000_000_000 {
+        try Task.checkCancellation()
+        sum += i
+        if i % 1_000_000_000 == 0 {
+            print("\(name): \(i)")
+        }
+    }
+    print("\(name) finished, sum = \(sum)")
+}
+
+func workAndFail(_ name: String) async throws {
+    print("\(name) start")
+    try await Task.sleep(for: .seconds(1))
+    print("\(name) failed")
+    throw URLError(.badServerResponse)
+}
+
