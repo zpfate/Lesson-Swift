@@ -5,9 +5,15 @@
 //  Created by zpfate on 2026/10/9.
 //
 
-
-
 import Foundation
+
+
+//DispatchDemo.excute()
+//DispatchDemo.excuteJob()
+
+//await TaskDemo.run()
+await TaskDemo().taskTest()
+
 
 
 //await syncDemo()
@@ -22,8 +28,8 @@ import Foundation
 
 //await withThrowingTaskGroupWithoutCancelDemo()
 
-
-await batchDemo()
+// 
+//await BatchDemo().batchDemo()
 
 //await taskAsyncDemo()
 

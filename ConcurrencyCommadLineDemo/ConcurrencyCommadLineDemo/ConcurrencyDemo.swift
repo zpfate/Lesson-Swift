@@ -7,16 +7,21 @@
 
 import Foundation
 
-// 并发
-func concurrencyDemo() async -> Void {
-    let taskA = Task {
-        await loadA()
+
+class SimpleConcurrencyDemo: Job {
+    // 并发
+    func concurrencyDemo() async -> Void {
+        let taskA = Task {
+            await self.load("A")
+        }
+
+        let taskB = Task {
+            await self.load("B")
+        }
+
+        let a = await taskA.value
+        let b = await taskB.value
     }
 
-    let taskB = Task {
-        await loadB()
-    }
-
-    let a = await taskA.value
-    let b = await taskB.value
+    
 }

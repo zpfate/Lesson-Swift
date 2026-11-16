@@ -9,25 +9,16 @@ import Foundation
 
 
 // 串行
+class SyncDemo: Job {
 
-func syncDemo() async -> Void {
-    let a = await loadA()
-    let b = await loadB()
-    print(a)
-    print(b)
+    func syncDemo() async -> Void {
+        let a = await load("A")
+        let b = await load("B")
+        print(a)
+        print(b)
+    }
+
+    
 }
 
 
-func loadA() async -> String {
-    print("A 开始")
-    try? await Task.sleep(for: .seconds(2))
-    print("A 结束")
-    return "AAA"
-}
-
-func loadB() async -> String {
-    print("B 开始")
-    try? await Task.sleep(for: .seconds(2))
-    print("B 结束")
-    return "BBB"
-}
