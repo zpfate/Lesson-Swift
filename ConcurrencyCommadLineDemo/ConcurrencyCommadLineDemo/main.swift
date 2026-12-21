@@ -10,9 +10,20 @@ import Foundation
 
 //DispatchDemo.excute()
 //DispatchDemo.excuteJob()
+//await TaskDemo().taskTest()
 
 //await TaskDemo.run()
-await TaskDemo().taskTest()
+
+//await AsyncLetDemo().runSync()
+//await AsyncLetDemo().runAsync()
+//await AsyncLetDemo().asyncLetDemo()
+//await TaskGroupDemo().taskGroupDemo()
+//await TaskGroupDemo().downloadTaskDemo()
+
+await TaskGroupDemo().loadErrorDemo()
+
+
+
 
 
 

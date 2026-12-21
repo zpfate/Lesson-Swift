@@ -7,10 +7,10 @@
 
 import Foundation
 
-class TaskGroupDemo {
+class TaskGroupDemo: Job {
     
     // 结构化并发
-    func taskGroupDemo()async -> Void {
+    func taskGroupDemo() async -> Void {
         
         let jobs = [
             (id: 1, delay: 3),
@@ -18,9 +18,8 @@ class TaskGroupDemo {
             (id: 3, delay: 2),
             (id: 4, delay: 1),
         ]
-
         
-        let results = await withTaskGroup(of: String.self) { group in
+        let taskResults = await withTaskGroup(of: String.self) { group in
             for job in jobs {
                 group.addTask {
                     await self.load(id: job.id, delay: job.delay)
@@ -30,26 +29,14 @@ class TaskGroupDemo {
             for await result in group {
                 print("收到：\(result)")
                 results.append(result)
-                
                 if results.count == 2 {
                     break
                 }
             }
             return results
         }
-        print("最终结果:\(results)")
+        print("最终结果:\(taskResults)")
     }
-
-
-
-    func load(id: Int, delay: Int) async -> String {
-        print("任务\(id)开始")
-        try? await Task.sleep(for: .seconds(delay))
-        print("任务\(id)结束")
-        return "结果\(id)"
-    }
-
-
 
     func downloadTaskDemo() async -> Void {
         
@@ -77,8 +64,8 @@ class TaskGroupDemo {
             }
             
             // 每完成一个任务，再补充一个新任务
+            // group.next() 会异步等待并取出一个已完成的子任务结果。
             while let (id, result) = await group.next() {
-                
                 results[id] = result
                 if nextIndex < ids.count {
                     let nextId = ids[nextIndex]
@@ -97,12 +84,38 @@ class TaskGroupDemo {
 
     func downloadTask(id: Int) async -> String {
         print("开始下载: \(id)")
-        
         try? await Task.sleep(for: .seconds(id % 3))
-        
         print("下载完成:\(id)")
-        
         return "图片\(id)"
     }
     
+    
+    
+    func loadErrorDemo() async -> Void {
+        
+        do {
+            let taskResults = try await withThrowingTaskGroup(of: String.self) { group in
+                for id in 1...4 {
+                    group.addTask {
+                        try await self.loadError(id: id, delay: id == 2 ? 1 : 3)
+                    }
+                }
+                
+                var results:[String] = []
+                for try await result in group {
+                    logger("收到: \(result)")
+                    results.append(result)
+                }
+                
+                return results
+            }
+        } catch {
+            logger("捕获错误：\(error)")
+
+        }
+        
+    }
+    
 }
+
+

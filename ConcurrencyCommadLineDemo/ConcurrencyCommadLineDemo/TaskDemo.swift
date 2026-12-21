@@ -10,7 +10,7 @@ import Foundation
 
 class TaskDemo: Job {
     
-    func taskTest() -> Void {
+    func taskTest() async -> Void {
         let task = Task {
             for i in 0..<10 {
                 // 如果被取消,抛出 CancellationError
@@ -53,19 +53,41 @@ class TaskDemo: Job {
     }
 
 
-    static func taskAsyncDemo() async {
+//    static func taskAsyncDemo() async {
+//        
+//        let task = Task {
+//            print("task start")
+//            try? await Task.sleep(for: .seconds(2))
+//            print("tastk end")
+//            return 100
+//        }
+//        
+//        print("waiting task")
+//        let res = await task.value
+//        print("get task result:\(res)")
+//    }
+    
+    
+    /// 并行
+    func taskAsyncDemo() async -> Void {
         
-        let task = Task {
-            print("task start")
-            try? await Task.sleep(for: .seconds(2))
-            print("tastk end")
-            return 100
+        let task1 = Task {
+            return await load("A")
         }
-        
-        print("waiting task")
-        let res = await task.value
-        print("get task result:\(res)")
+        let task2 = Task {
+            return await load("B")
+        }
+        let a = await task1.value
+        let b = await task2.value
     }
+    
+    
+    /// 串行
+    func taskSyncDemo() async -> Void {
+        let a = await load("A")
+        let b = await load("B")
+    }
+    
 }
 
 

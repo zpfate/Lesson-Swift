@@ -15,7 +15,6 @@ class ThrowingTaskGroupDemo {
         
         do {
             let results = try await withThrowingTaskGroup(of: String.self) { group in
-                
                 group.addTask {
     //                try await fetch("A", delay: 3)
                     try await self.fetchWithoutExit("A", delay: 3,)
