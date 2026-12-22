@@ -9,24 +9,67 @@ import Foundation
 
 
 /// withThrowingTaskGroup Demo
-class ThrowingTaskGroupDemo {
+class ThrowingTaskGroupDemo: Job {
+    
+    func demo() async {
+        
+//        await simpleDemo()
+//        await throwingTaskGroupDemo()
+//        await withThrowingTaskGroupWithoutCancelDemo()
+        
+        await simpleTaskGroupDemo()
+    }
+    
+    
+    func simpleDemo() async -> Void {
+        do {
+            
+            let results = try await withThrowingTaskGroup { group in
+                
+                group.addTask {
+                    try await self.fetch("A", delay: 3)
+                }
+                
+                group.addTask {
+                    try await self.fetch("B", delay: 1)
+                }
+                
+                group.addTask {
+                    try await self.fetch("C", delay: 2)
+                }
+               
+                var results: [String] = []
+                for try await result in group {
+                    print("收到: \(result)")
+                    results.append(result)
+                }
+    
+                return results
+            }
+            
+            print("最终结果: \(results)")
+        } catch {
+            print("发生错误: \(error)")
+        }
+    }
+    
     
     func throwingTaskGroupDemo() async -> Void {
         
         do {
             let results = try await withThrowingTaskGroup(of: String.self) { group in
                 group.addTask {
-    //                try await fetch("A", delay: 3)
+//                    try await self.fetch("A", delay: 3)
                     try await self.fetchWithoutExit("A", delay: 3,)
                 }
                 
                 group.addTask {
-    //                try await fetch("B", delay: 1)
+//                    try await self.fetch("B", delay: 1, shouldFail: true)
                     try await self.fetchWithoutExit("B", delay: 1, shouldFail: true)
                 }
                 
                 group.addTask {
-    //                try await fetch("C", delay: 1)
+//                    try await self.fetch("C", delay: 2)
                     try await self.fetchWithoutExit("C", delay: 2)
                 }
                 
@@ -79,7 +122,6 @@ class ThrowingTaskGroupDemo {
 
 
     /// withThrowingTaskGroup Cancel后不使用Task.isCancelled
-
     func withThrowingTaskGroupWithoutCancelDemo() async -> Void {
         
         do {
@@ -114,6 +156,9 @@ class ThrowingTaskGroupDemo {
         // 故意不检查 Task.isCancelled
         var sum = 0
         for i in 0..<3_000_000_000 {
+//            if Task.isCancelled {
+//                return
+//            }
             try Task.checkCancellation()
             sum += i
             if i % 1_000_000_000 == 0 {

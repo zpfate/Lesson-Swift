@@ -11,6 +11,9 @@ import Foundation
 // 串行
 class SyncDemo: Job {
 
+    func demo() async {
+    
+    }
     func syncDemo() async -> Void {
         let a = await load("A")
         let b = await load("B")

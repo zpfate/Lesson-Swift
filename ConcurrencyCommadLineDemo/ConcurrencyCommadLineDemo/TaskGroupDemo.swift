@@ -9,6 +9,10 @@ import Foundation
 
 class TaskGroupDemo: Job {
     
+    func demo() async {
+        
+    }
+    
     // 结构化并发
     func taskGroupDemo() async -> Void {
         

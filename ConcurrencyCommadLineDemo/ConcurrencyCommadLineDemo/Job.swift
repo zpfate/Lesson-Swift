@@ -20,6 +20,9 @@ func logger(_ message: String, function: String? = #function) -> Void {
 
 protocol Job {
     
+    
+    func demo() async
+    
     func doWork(_ index: Int) async -> Void
     
     func load(_ name: String) async -> String

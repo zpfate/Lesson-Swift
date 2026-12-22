@@ -10,6 +10,10 @@ import Foundation
 
 class BatchDemo: Job {
     
+    func demo() async {
+        
+    }
+    
     func batchDemo() async -> Void {
         
         do {

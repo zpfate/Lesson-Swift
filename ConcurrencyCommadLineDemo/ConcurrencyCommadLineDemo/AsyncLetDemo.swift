@@ -9,6 +9,10 @@ import Foundation
 
 class AsyncLetDemo: Job {
     
+    func demo() async {
+        
+    }
+    
     func runSync() async -> Void {
         
         let start = Date()

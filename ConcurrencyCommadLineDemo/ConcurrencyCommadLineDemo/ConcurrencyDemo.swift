@@ -9,6 +9,11 @@ import Foundation
 
 
 class SimpleConcurrencyDemo: Job {
+    
+    func demo() async {
+        
+    }
+    
     // 并发
     func concurrencyDemo() async -> Void {
         let taskA = Task {

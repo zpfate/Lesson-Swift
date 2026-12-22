@@ -10,6 +10,10 @@ import Foundation
 
 class TaskDemo: Job {
     
+    func demo() async {
+        
+    }
+    
     func taskTest() async -> Void {
         let task = Task {
             for i in 0..<10 {

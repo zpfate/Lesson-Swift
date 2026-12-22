@@ -20,8 +20,11 @@ import Foundation
 //await TaskGroupDemo().taskGroupDemo()
 //await TaskGroupDemo().downloadTaskDemo()
 
-await TaskGroupDemo().loadErrorDemo()
+//await TaskGroupDemo().loadErrorDemo()
 
+//await ThrowingTaskGroupDemo().demo()
+
+await UploadDemo().uploadTaskDemo()
 
 
 
